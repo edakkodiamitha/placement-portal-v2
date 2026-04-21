@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Company Dashboard - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-speedometer2 me-2"></i>Company Dashboard</h2>
+        <p class="text-muted">Welcome back, {{ company.company_name or company.username }}!</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Drives</h6>
+                        <h2 class="mb-0">{{ total_drives }}</h2>
+                    </div>
+                    <i class="bi bi-megaphone-fill fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Approved Drives</h6>
+                        <h2 class="mb-0">{{ approved_drives }}</h2>
+                    </div>
+                    <i class="bi bi-check-circle-fill fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Applications</h6>
+                        <h2 class="mb-0">{{ total_applications }}</h2>
+                    </div>
+                    <i class="bi bi-file-earmark-person-fill fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4><i class="bi bi-list-ul me-2"></i>Recent Placement Drives</h4>
+            <a href="{{ url_for('company.create_drive') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>Create New Drive
+            </a>
+        </div>
+        
+        {% if drives %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Package</th>
+                        <th>Deadline</th>
+                        <th>Applications</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in drives[:5] %}
+                    <tr>
+                        <td>
+                            <strong>{{ drive.job_title }}</strong>
+                            <br><small class="text-muted">{{ drive.location or 'Location TBD' }}</small>
+                        </td>
+                        <td>{{ drive.package or 'Not specified' }}</td>
+                        <td>{{ drive.application_deadline.strftime('%d %b %Y') if drive.application_deadline else 'N/A' }}</td>
+                        <td>
+                            <span class="badge bg-secondary">{{ drive.application_count }}</span>
+                        </td>
+                        <td>
+                            {% if drive.status == 'approved' %}
+                                <span class="badge bg-success">Approved</span>
+                            {% elif drive.status == 'pending' %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% elif drive.status == 'closed' %}
+                                <span class="badge bg-secondary">Closed</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ drive.status|capitalize }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('company.drive_applications', drive_id=drive.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-people"></i>
+                            </a>
+                            <a href="{{ url_for('company.edit_drive', drive_id=drive.id) }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if drives|length > 5 %}
+        <div class="text-center">
+            <a href="{{ url_for('company.drives') }}" class="btn btn-outline-primary">View All Drives</a>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>No placement drives yet.
+            <a href="{{ url_for('company.create_drive') }}">Create your first drive</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning-fill me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('company.create_drive') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Create New Placement Drive
+                    </a>
+                    <a href="{{ url_for('company.profile') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-person-gear me-2"></i>Update Company Profile
+                    </a>
+                    <a href="{{ url_for('company.drives') }}" class="btn btn-outline-info">
+                        <i class="bi bi-list-check me-2"></i>Manage All Drives
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-building me-2"></i>Company Info</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Company Name:</strong> {{ company.company_name or 'Not set' }}</p>
+                <p><strong>HR Contact:</strong> {{ company.hr_contact or 'Not set' }}</p>
+                <p><strong>HR Email:</strong> {{ company.hr_email or 'Not set' }}</p>
+                <p><strong>Website:</strong> 
+                    {% if company.website %}
+                    <a href="{{ company.website }}" target="_blank">{{ company.website }}</a>
+                    {% else %}
+                    Not set
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('company.profile') }}" class="btn btn-sm btn-outline-primary">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

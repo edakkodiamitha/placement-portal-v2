@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Placement Drive - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('company.dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('company.drives') }}">My Drives</a></li>
+                <li class="breadcrumb-item active">Edit Drive</li>
+            </ol>
+        </nav>
+        <h2><i class="bi bi-pencil me-2"></i>Edit Placement Drive</h2>
+        <p class="text-muted">Update the details for "{{ drive.job_title }}"</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('company.edit_drive', drive_id=drive.id) }}">
+                    <div class="mb-3">
+                        <label for="job_title" class="form-label">Job Title *</label>
+                        <input type="text" class="form-control" id="job_title" name="job_title" 
+                               value="{{ drive.job_title }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="job_description" class="form-label">Job Description *</label>
+                        <textarea class="form-control" id="job_description" name="job_description" rows="5" required>{{ drive.job_description }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="eligibility_criteria" class="form-label">Eligibility Criteria *</label>
+                        <textarea class="form-control" id="eligibility_criteria" name="eligibility_criteria" rows="3" required>{{ drive.eligibility_criteria }}</textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="min_cgpa" class="form-label">Minimum CGPA</label>
+                                <input type="number" class="form-control" id="min_cgpa" name="min_cgpa" 
+                                       step="0.1" min="0" max="10" value="{{ drive.min_cgpa or '' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="package" class="form-label">Package (CTC)</label>
+                                <input type="text" class="form-control" id="package" name="package" 
+                                       value="{{ drive.package or '' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="location" class="form-label">Location</label>
+                                <input type="text" class="form-control" id="location" name="location" 
+                                       value="{{ drive.location or '' }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="application_deadline" class="form-label">Application Deadline *</label>
+                        <input type="date" class="form-control" id="application_deadline" name="application_deadline" 
+                               value="{{ drive.application_deadline.strftime('%Y-%m-%d') if drive.application_deadline else '' }}" required>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>Save Changes
+                        </button>
+                        <a href="{{ url_for('company.drives') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Drive Status</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Status:</strong> 
+                    {% if drive.status == 'approved' %}
+                        <span class="badge bg-success">Approved</span>
+                    {% elif drive.status == 'pending' %}
+                        <span class="badge bg-warning">Pending Approval</span>
+                    {% elif drive.status == 'closed' %}
+                        <span class="badge bg-secondary">Closed</span>
+                    {% else %}
+                        <span class="badge bg-danger">{{ drive.status|capitalize }}</span>
+                    {% endif %}
+                </p>
+                <p><strong>Applications:</strong> {{ drive.application_count }}</p>
+                <p><strong>Created:</strong> {{ drive.created_at.strftime('%d %b %Y') if drive.created_at else 'N/A' }}</p>
+                
+                <hr>
+                
+                {% if drive.status == 'approved' %}
+                <form action="{{ url_for('company.close_drive', drive_id=drive.id) }}" method="POST">
+                    <button type="submit" class="btn btn-warning btn-sm w-100"
+                            onclick="return confirm('Are you sure you want to close this drive?')">
+                        <i class="bi bi-lock me-1"></i>Close This Drive
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3 border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Danger Zone</h5>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">Deleting this drive will also remove all associated applications.</p>
+                <form action="{{ url_for('company.delete_drive', drive_id=drive.id) }}" method="POST">
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100"
+                            onclick="return confirm('Are you sure you want to DELETE this drive? This action cannot be undone!')">
+                        <i class="bi bi-trash me-1"></i>Delete Drive
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

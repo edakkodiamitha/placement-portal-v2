@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-file-earmark-check me-2"></i>My Applications</h2>
+        <p class="text-muted">Track your placement applications</p>
+    </div>
+</div>
+
+{% if applications %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Position</th>
+                        <th>Package</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>
+                            <strong>{{ app.placement_drive.company.company_name or app.placement_drive.company.username }}</strong>
+                        </td>
+                        <td>{{ app.placement_drive.job_title }}</td>
+                        <td>{{ app.placement_drive.package or 'Not specified' }}</td>
+                        <td>{{ app.application_date.strftime('%d %b %Y') }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if app.status == 'selected' %}bg-success
+                                {% elif app.status == 'shortlisted' %}bg-info
+                                {% elif app.status == 'rejected' %}bg-danger
+                                {% else %}bg-secondary{% endif %}">
+                                {{ app.status|capitalize }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('student.drive_detail', drive_id=app.placement_drive.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Application Summary -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-primary">{{ applications|length }}</h3>
+                <small class="text-muted">Total Applied</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-info">{{ applications|selectattr('status', 'equalto', 'shortlisted')|list|length }}</h3>
+                <small class="text-muted">Shortlisted</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-success">{{ applications|selectattr('status', 'equalto', 'selected')|list|length }}</h3>
+                <small class="text-muted">Selected</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-danger">{{ applications|selectattr('status', 'equalto', 'rejected')|list|length }}</h3>
+                <small class="text-muted">Rejected</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle me-2"></i>
+    You haven't applied to any placement drives yet.
+    <a href="{{ url_for('student.drives') }}">Browse available drives</a>
+</div>
+{% endif %}
+{% endblock %}

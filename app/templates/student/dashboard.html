@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-speedometer2 me-2"></i>Welcome, {{ student.name or student.username }}!</h2>
+        <p class="text-muted">Your placement dashboard</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Available Drives</h6>
+                        <h2 class="mb-0">{{ approved_drives|length }}</h2>
+                    </div>
+                    <i class="bi bi-building fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">My Applications</h6>
+                        <h2 class="mb-0">{{ my_applications|length }}</h2>
+                    </div>
+                    <i class="bi bi-file-earmark-check fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card bg-info text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">CGPA</h6>
+                        <h2 class="mb-0">{{ student.cgpa or 'N/A' }}</h2>
+                    </div>
+                    <i class="bi bi-award fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Alert -->
+{% if not student.resume_path or not student.cgpa %}
+<div class="alert alert-warning" role="alert">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <strong>Complete your profile!</strong> 
+    <a href="{{ url_for('student.profile') }}">Update your profile</a> to apply for placement drives.
+    {% if not student.resume_path %}Missing: Resume{% endif %}
+    {% if not student.cgpa %}{% if not student.resume_path %}, {% endif %}Missing: CGPA{% endif %}
+</div>
+{% endif %}
+
+<!-- Available Drives -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-briefcase me-2"></i>Available Placement Drives</h5>
+        <a href="{{ url_for('student.drives') }}" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="card-body">
+        {% if approved_drives %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Position</th>
+                        <th>Package</th>
+                        <th>Min CGPA</th>
+                        <th>Deadline</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in approved_drives[:5] %}
+                    <tr>
+                        <td>{{ drive.company.company_name or drive.company.username }}</td>
+                        <td>{{ drive.job_title }}</td>
+                        <td>{{ drive.package or 'Not specified' }}</td>
+                        <td>{{ drive.min_cgpa or 'None' }}</td>
+                        <td>{{ drive.application_deadline.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            {% if drive.id in applied_drive_ids %}
+                                <span class="badge bg-success">Applied</span>
+                            {% else %}
+                                <a href="{{ url_for('student.drive_detail', drive_id=drive.id) }}" class="btn btn-sm btn-primary">View</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No placement drives available at the moment.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recent Applications -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Applications</h5>
+        <a href="{{ url_for('student.applications') }}" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="card-body">
+        {% if my_applications %}
+        <div class="list-group list-group-flush">
+            {% for app in my_applications[:5] %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ app.placement_drive.job_title }}</strong>
+                    <br>
+                    <small class="text-muted">{{ app.placement_drive.company.company_name or app.placement_drive.company.username }} • Applied {{ app.application_date.strftime('%Y-%m-%d') }}</small>
+                </div>
+                <span class="badge 
+                    {% if app.status == 'selected' %}bg-success
+                    {% elif app.status == 'shortlisted' %}bg-info
+                    {% elif app.status == 'rejected' %}bg-danger
+                    {% else %}bg-secondary{% endif %}">
+                    {{ app.status|capitalize }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">You haven't applied to any drives yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

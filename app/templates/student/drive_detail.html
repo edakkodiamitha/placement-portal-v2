@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}{{ drive.job_title }} - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('student.drives') }}">Drives</a></li>
+                <li class="breadcrumb-item active">{{ drive.job_title }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="mb-0">{{ drive.job_title }}</h3>
+            </div>
+            <div class="card-body">
+                <h5 class="text-primary mb-3">
+                    <i class="bi bi-building me-2"></i>{{ drive.company.company_name or drive.company.username }}
+                </h5>
+
+                {% if drive.job_description %}
+                <h6>Job Description</h6>
+                <p>{{ drive.job_description }}</p>
+                {% endif %}
+
+                {% if drive.eligibility_criteria %}
+                <h6>Eligibility Criteria</h6>
+                <p>{{ drive.eligibility_criteria }}</p>
+                {% endif %}
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-currency-rupee fs-4 text-success me-2"></i>
+                            <div>
+                                <small class="text-muted">Package</small>
+                                <p class="mb-0 fw-bold">{{ drive.package or 'Not specified' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-geo-alt fs-4 text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted">Location</small>
+                                <p class="mb-0 fw-bold">{{ drive.location or 'Not specified' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-mortarboard fs-4 text-warning me-2"></i>
+                            <div>
+                                <small class="text-muted">Minimum CGPA</small>
+                                <p class="mb-0 fw-bold">{{ drive.min_cgpa or 'No minimum' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-calendar-event fs-4 text-danger me-2"></i>
+                            <div>
+                                <small class="text-muted">Application Deadline</small>
+                                <p class="mb-0 fw-bold">{{ drive.application_deadline.strftime('%d %B %Y') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if drive.company.description %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">About the Company</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ drive.company.description }}</p>
+                {% if drive.company.website %}
+                <a href="{{ drive.company.website }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-globe me-1"></i>Visit Website
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Application Status</h5>
+            </div>
+            <div class="card-body">
+                {% if application %}
+                    <div class="text-center mb-3">
+                        <span class="badge fs-6 
+                            {% if application.status == 'selected' %}bg-success
+                            {% elif application.status == 'shortlisted' %}bg-info
+                            {% elif application.status == 'rejected' %}bg-danger
+                            {% else %}bg-secondary{% endif %}">
+                            {{ application.status|capitalize }}
+                        </span>
+                    </div>
+                    <p class="text-muted text-center mb-0">
+                        Applied on {{ application.application_date.strftime('%d %B %Y') }}
+                    </p>
+                {% else %}
+                    {% if drive.application_deadline < now %}
+                        <div class="alert alert-warning mb-0">
+                            <i class="bi bi-clock me-2"></i>
+                            Application deadline has passed.
+                        </div>
+                    {% elif current_user.cgpa and drive.min_cgpa and current_user.cgpa < drive.min_cgpa %}
+                        <div class="alert alert-danger mb-0">
+                            <i class="bi bi-x-circle me-2"></i>
+                            You don't meet the minimum CGPA requirement ({{ drive.min_cgpa }}).
+                        </div>
+                    {% elif not current_user.resume_path %}
+                        <div class="alert alert-warning mb-3">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Please upload your resume before applying.
+                        </div>
+                        <a href="{{ url_for('student.profile') }}" class="btn btn-secondary w-100">
+                            <i class="bi bi-person me-1"></i>Update Profile
+                        </a>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('student.apply_drive', drive_id=drive.id) }}">
+                            <button type="submit" class="btn btn-success btn-lg w-100">
+                                <i class="bi bi-send me-1"></i>Apply Now
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">Drive Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total Applications</span>
+                    <strong>{{ drive.application_count }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Status</span>
+                    <strong>{{ drive.status|capitalize }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

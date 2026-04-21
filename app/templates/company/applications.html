@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Applications for {{ drive.job_title }} - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('company.dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('company.drives') }}">My Drives</a></li>
+                <li class="breadcrumb-item active">Applications</li>
+            </ol>
+        </nav>
+        <h2><i class="bi bi-people me-2"></i>Applications for "{{ drive.job_title }}"</h2>
+        <p class="text-muted">
+            {{ applications|length }} application(s) received
+            {% if drive.status == 'approved' %}
+                <span class="badge bg-success ms-2">Active</span>
+            {% elif drive.status == 'closed' %}
+                <span class="badge bg-secondary ms-2">Closed</span>
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-primary">{{ applications|length }}</h3>
+                <small class="text-muted">Total Applications</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-warning">{{ applications|selectattr('status', 'equalto', 'applied')|list|length }}</h3>
+                <small class="text-muted">Pending Review</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-info">{{ applications|selectattr('status', 'equalto', 'shortlisted')|list|length }}</h3>
+                <small class="text-muted">Shortlisted</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-success">{{ applications|selectattr('status', 'equalto', 'selected')|list|length }}</h3>
+                <small class="text-muted">Selected</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if applications %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th>Roll Number</th>
+                        <th>Branch</th>
+                        <th>CGPA</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>
+                            <strong>{{ app.student.name or app.student.username }}</strong>
+                            <br><small class="text-muted">{{ app.student.email }}</small>
+                        </td>
+                        <td>{{ app.student.roll_number or 'N/A' }}</td>
+                        <td>{{ app.student.branch or 'N/A' }}</td>
+                        <td>
+                            {% if app.student.cgpa %}
+                                {% if app.student.cgpa >= drive.min_cgpa %}
+                                    <span class="text-success">{{ app.student.cgpa }}</span>
+                                {% else %}
+                                    <span class="text-danger">{{ app.student.cgpa }}</span>
+                                {% endif %}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>{{ app.application_date.strftime('%d %b %Y') if app.application_date else 'N/A' }}</td>
+                        <td>
+                            {% if app.status == 'applied' %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% elif app.status == 'shortlisted' %}
+                                <span class="badge bg-info">Shortlisted</span>
+                            {% elif app.status == 'selected' %}
+                                <span class="badge bg-success">Selected</span>
+                            {% elif app.status == 'rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ app.status|capitalize }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                {% if app.status == 'applied' %}
+                                    <form action="{{ url_for('company.shortlist_application', app_id=app.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-info" title="Shortlist">
+                                            <i class="bi bi-star"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                                
+                                {% if app.status in ['applied', 'shortlisted'] %}
+                                    <form action="{{ url_for('company.select_application', app_id=app.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Select">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+                                    <form action="{{ url_for('company.reject_application', app_id=app.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Reject"
+                                                onclick="return confirm('Are you sure you want to reject this application?')">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+    <h4 class="mt-3">No Applications Yet</h4>
+    <p class="text-muted">
+        {% if drive.status == 'pending' %}
+            Your drive is pending approval. Students can apply once it's approved.
+        {% elif drive.status == 'closed' %}
+            This drive is closed and no longer accepting applications.
+        {% else %}
+            No students have applied to this drive yet. Check back later!
+        {% endif %}
+    </p>
+    <a href="{{ url_for('company.drives') }}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>Back to My Drives
+    </a>
+</div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{{ url_for('company.drives') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to My Drives
+    </a>
+</div>
+{% endblock %}

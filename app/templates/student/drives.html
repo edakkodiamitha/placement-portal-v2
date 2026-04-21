@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Placement Drives - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-briefcase me-2"></i>Placement Drives</h2>
+        <p class="text-muted">Browse all available placement opportunities</p>
+    </div>
+</div>
+
+{% if drives %}
+<div class="row">
+    {% for drive in drives %}
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ drive.job_title }}</h5>
+                {% if drive.id in my_applications %}
+                    <span class="badge 
+                        {% if my_applications[drive.id].status == 'selected' %}bg-success
+                        {% elif my_applications[drive.id].status == 'shortlisted' %}bg-info
+                        {% elif my_applications[drive.id].status == 'rejected' %}bg-danger
+                        {% else %}bg-secondary{% endif %}">
+                        {{ my_applications[drive.id].status|capitalize }}
+                    </span>
+                {% elif drive.application_deadline < now %}
+                    <span class="badge bg-dark">Closed</span>
+                {% else %}
+                    <span class="badge bg-success">Open</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <h6 class="text-primary">
+                    <i class="bi bi-building me-1"></i>
+                    {{ drive.company.company_name or drive.company.username }}
+                </h6>
+                
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <small class="text-muted">Package</small>
+                        <p class="mb-0"><strong>{{ drive.package or 'Not specified' }}</strong></p>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Location</small>
+                        <p class="mb-0"><strong>{{ drive.location or 'Not specified' }}</strong></p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <small class="text-muted">Min CGPA</small>
+                        <p class="mb-0"><strong>{{ drive.min_cgpa or 'No minimum' }}</strong></p>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Deadline</small>
+                        <p class="mb-0"><strong>{{ drive.application_deadline.strftime('%d %b %Y') }}</strong></p>
+                    </div>
+                </div>
+
+                {% if drive.job_description %}
+                <p class="text-muted small">{{ drive.job_description[:150] }}{% if drive.job_description|length > 150 %}...{% endif %}</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('student.drive_detail', drive_id=drive.id) }}" class="btn btn-primary">
+                    <i class="bi bi-eye me-1"></i>View Details
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle me-2"></i>
+    No placement drives available at the moment. Check back later!
+</div>
+{% endif %}
+{% endblock %}

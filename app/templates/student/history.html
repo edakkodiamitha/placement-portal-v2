@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Application History - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-clock-history me-2"></i>Application History</h2>
+        <p class="text-muted">Complete history of all your applications</p>
+    </div>
+</div>
+
+{% if applications %}
+<div class="timeline">
+    {% for app in applications %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h5 class="mb-1">{{ app.placement_drive.job_title }}</h5>
+                    <h6 class="text-primary">
+                        <i class="bi bi-building me-1"></i>
+                        {{ app.placement_drive.company.company_name or app.placement_drive.company.username }}
+                    </h6>
+                    <p class="text-muted mb-2">
+                        <i class="bi bi-calendar me-1"></i>Applied: {{ app.application_date.strftime('%d %B %Y') }}
+                        {% if app.placement_drive.package %}
+                        <span class="ms-3"><i class="bi bi-currency-rupee me-1"></i>{{ app.placement_drive.package }}</span>
+                        {% endif %}
+                        {% if app.placement_drive.location %}
+                        <span class="ms-3"><i class="bi bi-geo-alt me-1"></i>{{ app.placement_drive.location }}</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="text-end">
+                    <span class="badge fs-6 
+                        {% if app.status == 'selected' %}bg-success
+                        {% elif app.status == 'shortlisted' %}bg-info
+                        {% elif app.status == 'rejected' %}bg-danger
+                        {% else %}bg-secondary{% endif %}">
+                        {{ app.status|capitalize }}
+                    </span>
+                    <br>
+                    <small class="text-muted">
+                        Drive: {{ app.placement_drive.status|capitalize }}
+                    </small>
+                </div>
+            </div>
+            
+            {% if app.status == 'selected' %}
+            <div class="alert alert-success mt-3 mb-0">
+                <i class="bi bi-trophy me-2"></i>
+                Congratulations! You have been selected for this position.
+            </div>
+            {% elif app.status == 'shortlisted' %}
+            <div class="alert alert-info mt-3 mb-0">
+                <i class="bi bi-star me-2"></i>
+                You have been shortlisted. Stay tuned for further updates.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle me-2"></i>
+    No application history found.
+    <a href="{{ url_for('student.drives') }}">Start applying to placement drives</a>
+</div>
+{% endif %}
+{% endblock %}

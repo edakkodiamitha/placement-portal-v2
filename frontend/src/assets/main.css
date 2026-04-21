@@ -1,0 +1,105 @@
+/* Placement Portal V2 - Custom Styles */
+
+/* Body defaults */
+body {
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* Card improvements */
+.card {
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Navbar tweaks */
+.navbar {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Badge in table */
+.table .badge {
+  font-weight: 500;
+}
+
+/* Stat cards */
+.card h2 {
+  font-weight: 600;
+}
+
+/* Form improvements */
+.form-control:focus,
+.form-select:focus {
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* Modal improvements */
+.modal-content {
+  border: none;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+/* List group in cards */
+.card .list-group-item {
+  border-left: none;
+  border-right: none;
+}
+
+.card .list-group-item:first-child {
+  border-top: none;
+}
+
+/* Avatar placeholder */
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+/* Timeline styling */
+.timeline-step {
+  position: relative;
+}
+
+/* Responsive table */
+@media (max-width: 768px) {
+  .table-responsive {
+    font-size: 0.875rem;
+  }
+  
+  .btn-group-sm .btn {
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+/* Pagination improvements */
+.pagination .page-link {
+  border-radius: 0.375rem;
+  margin: 0 2px;
+}
+
+/* Toast positioning */
+.toast-container {
+  z-index: 1080;
+}
+
+/* Loading spinner */
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* Empty state */
+.display-1 {
+  font-size: 4rem;
+}
+
+/* Dropdown menu in tables */
+.table .dropdown-toggle::after {
+  margin-left: 0.5rem;
+}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Students - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people me-2"></i>Manage Students</h2>
+</div>
+
+<!-- Search -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-10">
+                <label class="form-label">Search Student</label>
+                <input type="text" name="search" class="form-control" placeholder="Search by name, roll number, email, or phone..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Students Table -->
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Roll No</th>
+                        <th>Email</th>
+                        <th>Branch</th>
+                        <th>CGPA</th>
+                        <th>Year</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr class="{{ 'table-secondary' if student.is_blacklisted }}">
+                        <td>{{ student.id }}</td>
+                        <td>
+                            <strong>{{ student.name }}</strong>
+                            {% if student.is_blacklisted %}
+                            <span class="badge bg-dark ms-1">Blacklisted</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ student.roll_number or '-' }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.branch or '-' }}</td>
+                        <td>{{ student.cgpa or '-' }}</td>
+                        <td>{{ student.graduation_year or '-' }}</td>
+                        <td>
+                            {% if student.is_blacklisted %}
+                            <span class="badge bg-danger">Blacklisted</span>
+                            {% else %}
+                            <span class="badge bg-success">Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('admin.edit_student', student_id=student.id) }}" class="btn btn-outline-primary btn-action" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('admin.blacklist_student', student_id=student.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-{{ 'secondary' if student.is_blacklisted else 'dark' }} btn-action" title="{{ 'Unblacklist' if student.is_blacklisted else 'Blacklist' }}">
+                                        <i class="bi bi-{{ 'unlock' if student.is_blacklisted else 'lock' }}"></i>
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin.delete_student', student_id=student.id) }}" class="d-inline" onsubmit="return confirm('Delete this student? This cannot be undone.')">
+                                    <button type="submit" class="btn btn-outline-danger btn-action" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-people"></i>
+            <p>No students found</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

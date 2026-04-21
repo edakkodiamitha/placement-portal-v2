@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-person-circle me-2"></i>My Profile</h2>
+        <p class="text-muted">Update your personal information and resume</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ student.name or '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="roll_number" class="form-label">Roll Number</label>
+                            <input type="text" class="form-control" id="roll_number" value="{{ student.roll_number or 'Not set' }}" readonly>
+                            <small class="text-muted">Roll number cannot be changed</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" value="{{ student.email }}" readonly>
+                            <small class="text-muted">Email cannot be changed</small>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- spacer -->
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" value="{{ student.phone or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="branch" class="form-label">Branch/Department</label>
+                            <select class="form-select" id="branch" name="branch">
+                                <option value="">Select Branch</option>
+                                {% for b in ['Computer Science', 'Information Technology', 'Electronics', 'Electrical', 'Mechanical', 'Civil', 'Chemical', 'Other'] %}
+                                <option value="{{ b }}" {% if student.branch == b %}selected{% endif %}>{{ b }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="cgpa" class="form-label">CGPA</label>
+                            <input type="number" class="form-control" id="cgpa" name="cgpa" 
+                                   value="{{ student.cgpa or '' }}" min="0" max="10" step="0.01" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="graduation_year" class="form-label">Graduation Year</label>
+                            <select class="form-select" id="graduation_year" name="graduation_year" required>
+                                <option value="">Select Year</option>
+                                {% for year in range(2024, 2030) %}
+                                <option value="{{ year }}" {% if student.graduation_year == year %}selected{% endif %}>{{ year }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="resume" class="form-label">Resume (PDF, DOC, DOCX)</label>
+                        <input type="file" class="form-control" id="resume" name="resume" accept=".pdf,.doc,.docx">
+                        {% if student.resume_path %}
+                        <small class="text-success"><i class="bi bi-check-circle me-1"></i>Current: {{ student.resume_path }}</small>
+                        {% else %}
+                        <small class="text-warning"><i class="bi bi-exclamation-circle me-1"></i>No resume uploaded</small>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Profile Status</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Full Name
+                        {% if student.name %}
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        {% else %}
+                        <i class="bi bi-x-circle-fill text-danger"></i>
+                        {% endif %}
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        CGPA
+                        {% if student.cgpa %}
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        {% else %}
+                        <i class="bi bi-x-circle-fill text-danger"></i>
+                        {% endif %}
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Resume
+                        {% if student.resume_path %}
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        {% else %}
+                        <i class="bi bi-x-circle-fill text-danger"></i>
+                        {% endif %}
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Branch
+                        {% if student.branch %}
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        {% else %}
+                        <i class="bi bi-x-circle-fill text-danger"></i>
+                        {% endif %}
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        {% if student.is_blacklisted %}
+        <div class="alert alert-danger mt-3">
+            <i class="bi bi-ban me-2"></i>
+            <strong>Account Blacklisted</strong>
+            <p class="mb-0 small">Your account has been blacklisted. Contact administration for details.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
